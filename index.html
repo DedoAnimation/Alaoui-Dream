@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Alaoui-Dream</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حلم علاوي | Dream Share</title>
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --bg-color: #0c0c14;
+            --card-bg: rgba(26, 26, 30, 0.85); 
+            --text-color: #e1e1e6;
+            --danger-color: #e04545;
+            --success-color: #00b894;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; position: relative; }
+
+        /* الخلفية المتحركة */
+        .dream-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background: radial-gradient(circle at bottom, #1e1b4b, #0c0c14); overflow: hidden; display: none; }
+        .stars { position: absolute; width: 100%; height: 100%; background-image: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px), radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px); background-size: 550px 550px; background-position: 0 0, 40px 60px; animation: twinkle 4s infinite linear; }
+        .clouds { position: absolute; bottom: 0; width: 200%; height: 300px; background: radial-gradient(circle at 30% 90%, rgba(108, 92, 231, 0.15) 0%, transparent 60%), radial-gradient(circle at 70% 80%, rgba(162, 155, 254, 0.12) 0%, transparent 50%); filter: blur(40px); animation: drift 25s infinite linear; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        @keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .container { width: 100%; max-width: 900px; height: 600px; background: var(--card-bg); border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column; z-index: 2; backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.05); position: relative; }
+        .container.room-active { background: #1a1a1e; backdrop-filter: none; border: none; }
+        .screen { display: none; flex-direction: column; width: 100%; height: 100%; justify-content: center; align-items: center; padding: 20px; }
+        .screen.active { display: flex; }
+
+        h1 { font-size: 32px; margin-bottom: 10px; color: #fff; text-shadow: 0 0 15px rgba(162, 155, 254, 0.6); }
+        h2 { margin-bottom: 20px; color: var(--secondary-color); }
+        input { width: 280px; padding: 14px; margin-bottom: 15px; border: 2px solid #323238; border-radius: 8px; background: #202024; color: #fff; font-size: 16px; outline: none; text-align: center; }
+        button { width: 280px; padding: 14px; background: linear-gradient(135deg, var(--primary-color), #4834d4); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; margin-bottom: 12px; }
+        button:disabled { background: #2c2c35 !important; color: #6a6a75 !important; cursor: not-allowed !important; opacity: 0.6; box-shadow: none !important; transform: none !important; }
+        .btn-secondary { background: #29292e; border: 1px solid #323238; }
+
+        /* تصميم الغرفة */
+        .room-layout { display: flex; width: 100%; height: 85%; border-top: 1px solid #29292e; margin-top: 15px; }
+        .chat-section { flex: 1; display: flex; flex-direction: column; border-left: 1px solid #29292e; padding: 15px; }
+        .chat-messages { flex: 1; overflow-y: auto; background: #121214; border-radius: 8px; padding: 15px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .message { background: #29292e; padding: 10px 14px; border-radius: 8px; max-width: 80%; width: fit-content; word-break: break-word; }
+        .message.own { background: var(--primary-color); align-self: flex-start; }
+        .message .sender { font-size: 11px; color: #b0b0b8; margin-bottom: 4px; font-weight: bold; }
+        .chat-input-area { display: flex; gap: 10px; }
+        .chat-input-area input { flex: 1; margin-bottom: 0; text-align: right; }
+        .chat-input-area button { width: auto; padding: 0 25px; margin-bottom: 0; }
+
+        .members-section { width: 250px; padding: 15px; display: flex; flex-direction: column; }
+        .members-list { list-style: none; overflow-y: auto; flex: 1; }
+        .member-item { display: flex; justify-content: space-between; align-items: center; background: #202024; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; }
+        .kick-btn { background: var(--danger-color); color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+        .room-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: #202024; }
+        .room-code-display { background: #29292e; padding: 6px 12px; border-radius: 6px; font-family: monospace; color: #ffcd1e; font-weight: bold; }
+
+        /* طبقة غطاء الحلم */
+        .dream-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(12, 12, 20, 0.95); z-index: 10; display: none; flex-direction: column; justify-content: center; align-items: center; }
+        .countdown-text { font-size: 90px; font-weight: bold; color: #ffcd1e; text-shadow: 0 0 20px rgba(255, 205, 30, 0.5); animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .stopwatch-container { text-align: center; display: none; }
+        .stopwatch-time { font-size: 60px; font-family: monospace; color: var(--success-color); margin-bottom: 20px; }
+    </style>
+
+    <!-- استدعاء مكتبات Firebase للربط عبر الإنترنت -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+
+<div id="dreamBg" class="dream-bg"><div class="stars"></div><div class="clouds"></div></div>
+
+<div id="mainContainer" class="container">
+    <!-- طبقة غطاء للحلم -->
+    <div id="dreamOverlay" class="dream-overlay">
+        <div id="countdownBox">
+            <p style="font-size: 20px; color: #b0b0b8; margin-bottom: 10px; text-align: center;">جاري الدخول إلى الحلم...</p>
+            <div id="countdownNumber" class="countdown-text">5</div>
+        </div>
+        <div id="stopwatchBox" class="stopwatch-container">
+            <h2 style="color: #fff; margin-bottom: 10px;">🌟 الحلم بدأ الآن 🌟</h2>
+            <div id="stopwatchDisplay" class="stopwatch-time">00:00.00</div>
+            <button onclick="stopDream()" class="btn-secondary" style="width: 200px;">إنهاء الحلم والاستيقاظ</button>
+        </div>
+    </div>
+
+    <!-- الشاشات -->
+    <div id="loginScreen" class="screen active">
+        <h1>حلم علاوي 🌙</h1>
+        <p style="margin-bottom: 20px; color: #a29bfe; font-size: 14px;">أهلاً بك في عالم الأحلام المشتركة الحقيقي عبر الإنترنت</p>
+        <input type="text" id="usernameInput" placeholder="اسم المستخدم">
+        <button onclick="login()">دخول العالم</button>
+    </div>
+
+    <div id="optionsScreen" class="screen">
+        <h2>مرحباً بك، <span id="userGreeting" style="color: #fff;"></span> ✨</h2>
+        <button onclick="createRoom()">إنشاء غرفة أحلام جديدة</button>
+        <button class="btn-secondary" onclick="switchScreen('joinRoomScreen')">دخول غرفة صديق</button>
+        <button style="background:transparent; color:#a8a8b3; font-size:14px;" onclick="logout()">تسجيل الخروج</button>
+    </div>
+
+    <div id="joinRoomScreen" class="screen">
+        <h2>دخول الغرفة</h2>
+        <input type="text" id="roomCodeInput" placeholder="رمز الغرفة">
+        <button onclick="joinRoom()">تأكيد الدخول</button>
+        <button class="btn-secondary" onclick="switchScreen('optionsScreen')">إلغاء</button>
+    </div>
+
+    <div id="roomScreen" class="screen" style="padding: 0;">
+        <div class="room-header">
+            <div><span style="font-weight: bold; font-size: 18px;">غرفة الأحلام</span> <span id="adminBadge" style="color:var(--secondary-color); font-size:12px;"></span></div>
+            <div>رمز الغرفة: <span id="roomCodeText" class="room-code-display"></span></div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button id="startDreamBtn" style="width: auto; padding: 8px 15px; margin-bottom: 0; background: var(--success-color); font-size: 14px; display: none;" onclick="triggerDreamStart()" disabled>بدء الدخول إلى الحلم 💤</button>
+                <button class="kick-btn" style="padding: 8px 15px;" onclick="leaveRoom()">مغادرة</button>
+            </div>
+        </div>
+        <div class="room-layout">
+            <div class="chat-section">
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="اكتب حلمك المثير هنا..." onkeypress="handleChatKey(event)">
+                    <button onclick="sendMessage()">إرسال</button>
+                </div>
+            </div>
+            <div class="members-section">
+                <h3 style="margin-bottom: 12px; font-size: 15px; color: var(--secondary-color);">الحالمون الآن</h3>
+                <ul class="members-list" id="membersList"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // إعداد سيرفر عام مخصص للمشروع ليعمل فوراً عبر الويب
+    const firebaseConfig = {
+        databaseURL: "https://dream-share-default-rtdb.firebaseio.com/" 
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let currentUser = "";
+    let currentRoom = null;
+    let roomRef = null;
+    let stopwatchInterval = null;
+    let countdownInterval = null;
+    let localDreamActive = false;
+
+    manageBackground(true);
+
+    function login() {
+        const username = document.getElementById('usernameInput').value.trim();
+        if (!username) return alert("اكتب اسمك أولاً.");
+        currentUser = username;
+        document.getElementById('userGreeting').innerText = currentUser;
+        switchScreen('optionsScreen');
+    }
+
+    function logout() { currentUser = ""; switchScreen('loginScreen'); }
+
+    function manageBackground(show) {
+        document.getElementById('dreamBg').style.display = show ? "block" : "none";
+        if(show) document.getElementById('mainContainer').classList.remove('room-active');
+        else document.getElementById('mainContainer').classList.add('room-active');
+    }
+
+    function switchScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        manageBackground(id !== 'roomScreen');
+        if (id !== 'roomScreen' && roomRef) { roomRef.off(); }
+    }
+
+    // إصلاح دالة إنشاء الغرفة لتصبح مستقرة وتفتح فوراً
+    function createRoom() {
+        const code = Math.floor(10000 + Math.random() * 90000).toString();
+        
+        const initialData = {
+            code: code,
+            admin: currentUser,
+            members: [currentUser],
+            messages: { "init": { sender: "النظام", text: `مرحباً بك في حلم علاوي المباشر! شارك الرمز ${code} مع صديقك.` } },
+            dreamState: "idle"
+        };
+
+        db.ref('rooms/' + code).set(initialData)
+            .then(() => {
+                openRoom(code);
+            })
+            .catch(err => {
+                alert("خطأ في الاتصال بالسيرفر، أعد المحاولة.");
+                console.error(err);
+            });
+    }
+
+    function joinRoom() {
+        const code = document.getElementById('roomCodeInput').value.trim();
+        db.ref('rooms/' + code).once('value', snapshot => {
+            if (!snapshot.exists()) return alert("الغرفة غير موجودة.");
+            let room = snapshot.val();
+            if (!room.members) room.members = [];
+            if (!room.members.includes(currentUser)) {
+                room.members.push(currentUser);
+                db.ref('rooms/' + code + '/members').set(room.members);
+            }
+            openRoom(code);
+        });
+    }
+
+    function openRoom(code) {
+        currentRoom = code;
+        document.getElementById('roomCodeText').innerText = code;
+        switchScreen('roomScreen');
+
+        roomRef = db.ref('rooms/' + code);
+        roomRef.on('value', snapshot => {
+            const room = snapshot.val();
+            if (!room) return;
+
+            if (!room.members || !room.members.includes(currentUser)) {
+                alert("لقد تم إخراجك من الغرفة.");
+                exitRoomUI();
+                return;
+            }
+
+            const isAdmin = room.admin === currentUser;
+            document.getElementById('adminBadge').innerText = isAdmin ? "(أنت مدير الغرفة 👑)" : "";
+            
+            const startBtn = document.getElementById('startDreamBtn');
+            if (isAdmin) {
+                startBtn.style.display = "block";
+                if (room.members.length >= 2) startBtn.removeAttribute('disabled');
+                else startBtn.setAttribute('disabled', 'true');
+            } else { startBtn.style.display = "none"; }
+
+            const list = document.getElementById('membersList');
+            list.innerHTML = "";
+            room.members.forEach(m => {
+                const li = document.createElement('li');
+                li.className = "member-item";
+                li.innerHTML = `<span>${m} ${room.admin === m ? '👑' : ''}</span>`;
+                if (isAdmin && room.admin !== m) {
+                    const btn = document.createElement('button');
+                    btn.className = "kick-btn"; btn.innerText = "طرد";
+                    btn.onclick = () => kickMember(m);
+                    li.appendChild(btn);
+                }
+                list.appendChild(li);
+            });
+
+            const chatBox = document.getElementById('chatMessages');
+            chatBox.innerHTML = "";
+            if (room.messages) {
+                Object.values(room.messages).forEach(msg => {
+                    const div = document.createElement('div');
+                    div.className = `message ${msg.sender === currentUser ? 'own' : ''}`;
+                    div.innerHTML = `<div class="sender">${msg.sender}</div><div>${msg.text}</div>`;
+                    chatBox.appendChild(div);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            // إدارة طبقات الحلم بأمان وثبات
+            const overlay = document.getElementById('dreamOverlay');
+            if (room.dreamState === "counting") {
+                overlay.style.display = "flex";
+                document.getElementById('countdownBox').style.display = "block";
+                document.getElementById('stopwatchBox').style.display = "none";
+                
+                if (!countdownInterval) {
+                    countdownInterval = setInterval(() => {
+                        const elapsed = Math.floor((Date.now() - room.countdownStart) / 1000);
+                        const timeLeft = 5 - elapsed;
+                        if (timeLeft >= 0) {
+                            document.getElementById('countdownNumber').innerText = timeLeft;
+                        }
+                        if (timeLeft <= 0 && isAdmin) {
+                            clearInterval(countdownInterval);
+                            countdownInterval = null;
+                            roomRef.update({ dreamState: "active", dreamStartTime: Date.now() });
+                        }
+                    }, 200);
+                }
+            } else if (room.dreamState === "active") {
+                if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+                overlay.style.display = "flex";
+                document.getElementById('countdownBox').style.display = "none";
+                document.getElementById('stopwatchBox').style.display = "block";
+                
+                if (!localDreamActive) {
+                    localDreamActive = true;
+                    if(stopwatchInterval) clearInterval(stopwatchInterval);
+                    stopwatchInterval = setInterval(() => {
+                        const diff = Date.now() - room.dreamStartTime;
+                        const min = Math.floor(diff / 60000).toString().padStart(2, '0');
+                        const sec = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+                        const ms = Math.floor((diff % 1000) / 10).toString().padStart(2, '0');
+                        document.getElementById('stopwatchDisplay').innerText = `${min}:${sec}.${ms}`;
+                    }, 10);
+                }
+            } else {
+                overlay.style.display = "none";
+                if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+                if (localDreamActive) {
+                    localDreamActive = false;
+                    clearInterval(stopwatchInterval);
+                }
+            }
+        });
+    }
+
+    function triggerDreamStart() {
+        if(roomRef) roomRef.update({ dreamState: "counting", countdownStart: Date.now() });
+    }
+
+    function stopDream() {
+        if(roomRef) {
+            roomRef.update({ dreamState: "idle" });
+            roomRef.child('messages').push({ sender: "النظام", text: "انتهى الحلم المشترك واستيقظ الجميع." });
+        }
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text || !roomRef) return;
+        roomRef.child('messages').push({ sender: currentUser, text: text });
+        input.value = "";
+    }
+
+    function handleChatKey(e) { if (e.key === 'Enter') sendMessage(); }
+
+    function kickMember(name) {
+        if (!confirm(`طرد ${name}؟`)) return;
+        roomRef.once('value', snapshot => {
+            let m = snapshot.val().members.filter(user => user !== name);
+            roomRef.update({ members: m });
+            roomRef.child('messages').push({ sender: "النظام", text: `تم طرد ${name} من الغرفة.` });
+        });
+    }
+
+    function leaveRoom() {
+        if (!roomRef) return;
+        roomRef.once('value', snapshot => {
+            const room = snapshot.val();
+            if (room) {
+                let m = room.members.filter(user => user !== currentUser);
+                if (m.length === 0) roomRef.remove();
+                else roomRef.update({ members: m });
+            }
+            exitRoomUI();
+        });
+    }
+
+    function exitRoomUI() {
+        if (roomRef) roomRef.off();
+        if (stopwatchInterval) clearInterval(stopwatchInterval);
+        if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+        currentRoom = null;
+        localDreamActive = false;
+        switchScreen('optionsScreen');
+    }
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
